@@ -75,7 +75,7 @@ The folder is created on first run. Results go to `ec2_ids.txt` in the same fold
 ## Requirements
 
 - Windows 10 / 11
-- Google Chrome or Camoufox (pick in the tool)
+- Browsers download automatically on first run (pick in the tool)
 - Internet connection
 - A licence activation code from the admin
 
