@@ -1,24 +1,27 @@
 @echo off
 REM FB-EC2-Creator-Tool - launcher.
-REM Downloads FB-EC2-Creator.exe from the GitHub Release on first run,
-REM then runs it. After that the .exe is already here, so every next
-REM run launches instantly with no download. An incomplete .exe
-REM (smaller than the full size) is downloaded again automatically.
+REM Downloads FB-EC2-Creator.zip from the GitHub Release on first run,
+REM extracts it, then runs the .exe. After that the program is already
+REM here, so every next run launches instantly with no download and no
+REM extraction. Browsers the tool downloads stay in its folder too.
 setlocal
 cd /d "%~dp0"
 
-set "NEED_DL=1"
-if exist "FB-EC2-Creator.exe" (
-  for %%F in ("FB-EC2-Creator.exe") do if %%~zF GEQ 216715264 set "NEED_DL=0"
-)
-if "%NEED_DL%"=="1" (
-  echo [launcher] Downloading FB-EC2-Creator.exe ...
-  powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://github.com/anythingpaid/FB-EC2-Creator-Tool/releases/download/v3.0.6/FB-EC2-Creator.exe' -OutFile 'FB-EC2-Creator.exe'"
+if not exist "FB-EC2-Creator\FB-EC2-Creator.exe" (
+  echo [launcher] Downloading FB-EC2-Creator ...
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://github.com/anythingpaid/FB-EC2-Creator-Tool/releases/download/v3.0.6/FB-EC2-Creator.zip' -OutFile 'FB-EC2-Creator.zip'"
   if errorlevel 1 (
     echo [launcher] ERROR: Download failed. Check your internet connection and try again.
     exit /b 1
   )
+  echo [launcher] Extracting ...
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; Expand-Archive -Path 'FB-EC2-Creator.zip' -DestinationPath 'FB-EC2-Creator' -Force"
+  if errorlevel 1 (
+    echo [launcher] ERROR: Extract failed. Delete FB-EC2-Creator.zip and try again.
+    exit /b 1
+  )
+  del "FB-EC2-Creator.zip"
 )
 
-FB-EC2-Creator.exe
+"FB-EC2-Creator\FB-EC2-Creator.exe"
 endlocal
